@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robotics & Artificial Intelligence</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white:  #ffffff;
+      --bg:     #f5f5f3;
+      --text:   #1a1a1a;
+      --mid:    #888;
+      --light:  #bbb;
+      --border: #e2e2e0;
+      --serif:  'Cormorant Garamond', Georgia, serif;
+      --sans:   'Inter', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+
+    /* ─── Header ─────────────────────────────────────── */
+    header {
+      text-align: center;
+      padding: 76px 24px 60px;
+    }
+
+    .header-title {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(26px, 3.6vw, 46px);
+      letter-spacing: 0.05em;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      font-weight: 300;
+      color: var(--mid);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* ─── Uniform grid — 2 kolommen, grote tegels ───── */
+    .mosaic {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+      padding: 0 5px 5px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .card { aspect-ratio: 16 / 9; }
+
+    /* ─── Card ───────────────────────────────────────── */
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(20%) brightness(0.96);
+      transition: filter 0.5s ease, transform 0.6s cubic-bezier(0.25, 0, 0, 1);
+    }
+
+    .card:hover img {
+      filter: grayscale(0%) brightness(0.82);
+      transform: scale(1.04);
+    }
+
+    /* ─── Hover overlay ──────────────────────────────── */
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(0,0,0,0.78) 0%,
+        rgba(0,0,0,0.22) 45%,
+        transparent 100%
+      );
+      opacity: 0.75;
+      transition: opacity 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px 16px 16px;
+    }
+
+    .card:hover .card-overlay { opacity: 1; }
+
+    .card-tag {
+      font-family: var(--sans);
+      font-size: 8.5px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-family: var(--serif);
+      font-size: clamp(12px, 1.3vw, 17px);
+      font-weight: 300;
+      line-height: 1.3;
+      color: #fff;
+      margin-bottom: 5px;
+    }
+
+    .card-channel {
+      font-size: 9.5px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.04em;
+      margin-bottom: 7px;
+    }
+
+    .card-desc {
+      font-size: 10.5px;
+      font-weight: 300;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ─── Play button ────────────────────────────────── */
+    .play-btn {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.78);
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+    }
+
+    .play-btn svg {
+      width: 15px; height: 15px;
+      fill: #111;
+      margin-left: 3px;
+    }
+
+    .card:hover .play-btn {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* ─── Live badge ─────────────────────────────────── */
+    .badge-live {
+      position: absolute;
+      top: 11px; left: 11px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(211, 30, 30, 0.88);
+      border-radius: 2px;
+      padding: 3px 7px;
+      font-family: var(--sans);
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #fff;
+      z-index: 2;
+    }
+
+    .badge-live-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #fff;
+      animation: livePulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.15; }
+    }
+
+    /* ─── Fallback achtergronden (zichtbaar als thumbnail ontbreekt) */
+    .card:nth-child(1) { background: linear-gradient(135deg, #1a1a2e, #16213e); }
+    .card:nth-child(2) { background: linear-gradient(135deg, #0f2027, #203a43); }
+    .card:nth-child(3) { background: linear-gradient(135deg, #181818, #2a2a2a); }
+    .card:nth-child(4) { background: linear-gradient(135deg, #0d1117, #1c2a3a); }
+    .card:nth-child(5) { background: linear-gradient(135deg, #1e1b2e, #2d2352); }
+    .card:nth-child(6) { background: linear-gradient(135deg, #0a1628, #1a2f4a); }
+    .card:nth-child(7) { background: linear-gradient(135deg, #111827, #1f2937); }
+    .card:nth-child(8) { background: linear-gradient(135deg, #1a0a0a, #2d1515); }
+
+    /* ─── Shimmer while loading ──────────────────────── */
+    .card.loading { animation: shimmer 1.8s ease-in-out infinite; }
+
+    @keyframes shimmer {
+      0%, 100% { filter: brightness(1);   }
+      50%       { filter: brightness(1.15); }
+    }
+
+    /* ─── Footer ─────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 52px 24px;
+      font-size: 10.5px;
+      font-weight: 300;
+      color: var(--light);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ─── Scrollbar ──────────────────────────────────── */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* ─── Responsive ─────────────────────────────────── */
+    @media (max-width: 600px) {
+      .mosaic { grid-template-columns: 1fr; gap: 4px; padding: 0 4px 4px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── HEADER ─────────────────────────────────────── -->
+  <header>
+    <h1 class="header-title">Robotics &amp; Artificial Intelligence</h1>
+    <p class="header-sub">A curated collection.</p>
+  </header>
+
+  <!-- ── MOSAIC GRID ────────────────────────────────── -->
+  <main class="mosaic" id="mosaic"></main>
+
+  <!-- ── FOOTER ─────────────────────────────────────── -->
+  <footer>Persoonlijke selectie · Klik op een video om af te spelen</footer>
+
+  <script>
+    /* ── Channel → tag + description ──────────────────────────── */
+    const CHANNEL_META = {
+      "SXSW": {
+        tag:  "Trendrapport",
+        desc: "Amy Webb over drie grote convergences: Human Augmentation, Unlimited Labor en Emotional Outsourcing."
+      },
+      "CBS Chicago": {
+        tag:  "Autonome Bedrijven",
+        desc: "Personeelsloze winkels en sportlocaties in Chicago draaien 24/7 via app en camera."
+      },
+      "VRT NWS": {
+        tag:  "China · Robotica",
+        desc: "Bezoek aan E-Town, Pekings robotica-zone met ~300 bedrijven en 70% wereldmarktaandeel."
+      },
+      "Bloomberg Technology": {
+        tag:  "Humanoïde Robots",
+        desc: "CTO Cannon: explosieve vraag door arbeidstekort — flexibele automatisering als sleutelvoordeel."
+      },
+      "New York Times Podcasts": {
+        tag:  "Geopolitiek",
+        desc: "Hoe China via dark factories immuun werd voor Amerikaanse tarieven — Keith Bradsher."
+      },
+      "60 Minutes": {
+        tag:  "Reportage",
+        desc: "Atlas bij Hyundai, AGI met Hassabis, Andurils wapens en een robotarm die marmer graveert."
+      },
+      "Andreas Klinger": {
+        tag:  "Europa · Studenten",
+        desc: "Studentenroboticsclubs aan ETH Zürich, EPFL en TU Wenen bundelen krachten via ESRA."
+      },
+    };
+
+    function resolveMeta(ch) {
+      const n = (ch || "").toLowerCase();
+      for (const [k, m] of Object.entries(CHANNEL_META)) {
+        if (n.includes(k.toLowerCase())) return m;
+      }
+      return {
+        tag:  "UniXAI · Huisrobot",
+        desc: "Huisrobots ingezet in echte woningen in Suzhou — koken, opruimen, wekkeroproepen. Embodied AI als deel van het gezin."
+      };
+    }
+
+    /* ── Videos ────────────────────────────────────────────────── */
+    const videoIds = [
+      { id: "OHCf75KS8i4", live: false },
+      { id: "djE7MDOyFLs",  live: false },
+      { id: "3e9GadznDE0",  live: false },
+      { id: "CoATRD4S_B4",  live: false },
+      { id: "CFHlNmyGFFM",  live: true  },
+      { id: "s1ISnaUQgUE",  live: false },
+      { id: "92lPGIwGUxQ",  live: false },
+      { id: "waYUR6ekC9s",  live: false },
+    ];
+
+    const videos = videoIds.map(v => ({ ...v, title: "", channel: "", tag: "", desc: null }));
+
+    async function enrichVideo(v) {
+      try {
+        const r = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${v.id}`);
+        const d = await r.json();
+        if (d.title)       v.title   = d.title;
+        if (d.author_name) v.channel = d.author_name;
+        const m = resolveMeta(v.channel);
+        v.tag  = m.tag;
+        v.desc = m.desc;
+      } catch (_) {}
+      return v;
+    }
+
+    /* ── Build card ────────────────────────────────────────────── */
+    function buildCard(v) {
+      const el = document.createElement('article');
+      el.className = 'card loading';
+      el.setAttribute('data-id',      v.id);
+      el.setAttribute('data-title',   '');
+      el.setAttribute('data-channel', '');
+      el.setAttribute('tabindex',     '0');
+      el.setAttribute('role',         'button');
+      el.setAttribute('aria-label',   'Video afspelen');
+
+      const thumb  = `https://img.youtube.com/vi/${v.id}/maxresdefault.jpg`;
+      const thumb2 = `https://img.youtube.com/vi/${v.id}/hqdefault.jpg`;
+      el.innerHTML = `
+        <img src="${thumb}"
+             onerror="this.src='${thumb2}'; this.onerror=function(){this.style.opacity='0';};"
+             onload="if(this.naturalWidth<=120){this.style.opacity='0';}"
+             alt="" loading="lazy" />
+        ${v.live ? `<div class="badge-live"><span class="badge-live-dot"></span>Live</div>` : ''}
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div class="card-overlay">
+          <span class="card-tag"     id="tag-${v.id}"></span>
+          <p    class="card-title"   id="title-${v.id}"></p>
+          <p    class="card-channel" id="ch-${v.id}"></p>
+          <p    class="card-desc"    id="desc-${v.id}" style="display:none"></p>
+        </div>
+      `;
+
+      el.querySelector('img').onload = () => el.classList.remove('loading');
+      return el;
+    }
+
+    /* ── Render ────────────────────────────────────────────────── */
+    const mosaic = document.getElementById('mosaic');
+    videos.forEach(v => mosaic.appendChild(buildCard(v)));
+
+    /* ── Enrich async ──────────────────────────────────────────── */
+    videos.forEach(async v => {
+      await enrichVideo(v);
+      const tag  = document.getElementById(`tag-${v.id}`);
+      const ttl  = document.getElementById(`title-${v.id}`);
+      const ch   = document.getElementById(`ch-${v.id}`);
+      const dsc  = document.getElementById(`desc-${v.id}`);
+      const card = document.querySelector(`[data-id="${v.id}"]`);
+
+      if (tag)  tag.textContent  = v.tag;
+      if (ttl)  ttl.textContent  = v.title;
+      if (ch)   ch.textContent   = v.channel;
+      if (dsc && v.desc) { dsc.textContent = v.desc; dsc.style.display = ''; }
+      if (card) {
+        card.setAttribute('data-title',   v.title);
+        card.setAttribute('data-channel', v.channel);
+        card.setAttribute('aria-label',   `Speel af: ${v.title}`);
+
+        // NYT Podcasts heeft geen maxresdefault — gebruik hqdefault
+        if (v.channel && v.channel.toLowerCase().includes('new york times')) {
+          const img = card.querySelector('img');
+          if (img) {
+            img.style.opacity = '1';
+            img.src = `https://img.youtube.com/vi/${v.id}/hqdefault.jpg`;
+          }
+        }
+      }
+    });
+
+    /* ── Open on YouTube (embedding often restricted by owners) ── */
+    function openVideo(id) {
+      window.open(`https://www.youtube.com/watch?v=${id}`, '_blank', 'noopener');
+    }
+
+    mosaic.addEventListener('click', e => {
+      const c = e.target.closest('.card');
+      if (c) openVideo(c.dataset.id);
+    });
+
+    mosaic.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const c = e.target.closest('.card');
+      if (!c) return;
+      e.preventDefault();
+      openVideo(c.dataset.id);
+    });
+  </script>
+</body>
+</html>
